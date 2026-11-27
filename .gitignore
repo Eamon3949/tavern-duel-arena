@@ -1,0 +1,4 @@
+keys/
+tools/check-output.txt
+tools/*.log
+tools/keys-encryption-notes.md

@@ -1,0 +1,17 @@
+#!/usr/bin/expect -f
+set timeout 120
+set pass "Tavern-Duels-2026!"
+cd [lindex $argv 0]
+spawn gnokey add tavern
+expect {
+  -re {passphrase} {
+    send "$pass\r"
+    exp_continue
+  }
+  "already exists" { puts "\nALREADY-EXISTS" }
+  "Unable to generate" { puts "\nGENERATE-ERROR" }
+  eof { puts "\nDONE" }
+}
+expect eof
+catch wait result
+puts "EXIT=$result"

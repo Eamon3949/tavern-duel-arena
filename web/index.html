@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tavern Duel Arena — commitment tool</title>
+<style>
+  :root { --bg:#16100c; --panel:#221812; --line:#3a2a1e; --gold:#e8b64c; --text:#f3e9d6; --dim:#a8927a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg); color:var(--text); }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h1 span { color: var(--gold); }
+  .sub { color: var(--dim); margin: 0 0 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--gold); }
+  label { display:block; font-size: 12px; color: var(--dim); margin: 12px 0 4px; }
+  input, select { width:100%; background:#171009; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font: inherit; }
+  .row { display:flex; gap:12px; }
+  .row > div { flex:1; }
+  .out { word-break: break-all; background:#171009; border:1px dashed var(--line); border-radius:8px; padding:12px; font-size: 13px; margin-top: 12px; }
+  pre { margin: 12px 0 0; background:#171009; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:12px; overflow-x:auto; white-space:pre-wrap; word-break:break-all; }
+  button { cursor:pointer; background:var(--gold); color:#20160a; border:0; border-radius:8px; padding:9px 14px; font:inherit; font-weight:600; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align:left; }
+  th { color: var(--dim); font-weight: 500; }
+  .moves span { display:inline-block; margin-right: 16px; }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🍺 Tavern Duel Arena <span>commitment tool</span></h1>
+  <p class="sub">Commit to a move without revealing it: <code>sha256("<move>:<salt>")</code>. Keep the move and salt secret until the reveal.</p>
+
+  <div class="card">
+    <h2>Moves</h2>
+    <div class="moves">
+      <span>🍺 Ale — beats 🧹 Broom</span><br/>
+      <span>🧹 Broom — beats 🗡️ Dagger</span><br/>
+      <span>🗡️ Dagger — beats 🍺 Ale</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Build a commitment</h2>
+    <div class="row">
+      <div>
+        <label>Move</label>
+        <select id="move">
+          <option value="0">0 — 🍺 Ale</option>
+          <option value="1">1 — 🧹 Broom</option>
+          <option value="2">2 — 🗡️ Dagger</option>
+        </select>
+      </div>
+      <div>
+        <label>Salt (random, keep secret)</label>
+        <input id="salt" placeholder="hunter2" />
+      </div>
+    </div>
+    <div class="out" id="commitment">pick a move and a salt…</div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Build commands</h2>
+    <div class="row">
+      <div>
+        <label>Realm pkgpath</label>
+        <input id="pkgpath" placeholder="gno.land/r/g1…/duels" />
+      </div>
+      <div>
+        <label>Stake (ugnot)</label>
+        <input id="stake" value="10000000" />
+      </div>
+      <div>
+        <label>Key name</label>
+        <input id="key" placeholder="mykey" />
+      </div>
+    </div>
+    <p style="margin-top:14px"><button id="build">Generate commands</button></p>
+    <pre id="cmds"></pre>
+  </div>
+
+  <div class="card">
+    <h2>The rules, in one table</h2>
+    <table>
+      <tr><th>Call</th><th>Meaning</th></tr>
+      <tr><td>CreateDuel(commitment)</td><td>open a duel, sending the stake</td></tr>
+      <tr><td>JoinDuel(id, commitment)</td><td>match the stake with your own commitment</td></tr>
+      <tr><td>RevealDuel(id, move, salt)</td><td>the second reveal pays the winner</td></tr>
+      <tr><td>ClaimForfeit(id)</td><td>refund or forfeit-win after a deadline</td></tr>
+    </table>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MOVES = ["🍺 Ale", "🧹 Broom", "🗡️ Dagger"];
+
+async function sha256hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function refresh() {
+  const move = $("move").value, salt = $("salt").value;
+  const el = $("commitment");
+  if (!salt) { el.textContent = "pick a move and a salt…"; return; }
+  sha256hex(move + ":" + salt).then((hex) => {
+    el.textContent = `sha256("${move}:${salt}") = ${hex}`;
+    el.dataset.hex = hex;
+  });
+}
+
+["move", "salt"].forEach((id) => $(id).addEventListener("input", refresh));
+
+$("build").addEventListener("click", () => {
+  const hex = $("commitment").dataset.hex;
+  if (!hex) { alert("Build a commitment first."); return; }
+  const pkg = $("pkgpath").value.trim();
+  const stake = $("stake").value.trim();
+  const key = $("key").value.trim();
+  if (!pkg || !key) { alert("Fill the pkgpath and key name."); return; }
+  const base = `  -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast \\\n  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443`;
+  $("cmds").textContent =
+`# 1. open a duel (stake ${stake}ugnot), this prints your duel id
+gnokey maketx call -pkgpath ${pkg} -func CreateDuel -args ${hex} -send ${stake}ugnot \\
+${base} \\
+  ${key}
+
+# 2. opponent joins with the same stake and their own commitment
+gnokey maketx call -pkgpath ${pkg} -func JoinDuel -args <duel-id> -args <opponent-commitment> -send ${stake}ugnot \\
+${base} \\
+  ${key}
+
+# 3. reveal (run for BOTH players; the second reveal resolves and pays)
+gnokey maketx call -pkgpath ${pkg} -func RevealDuel -args <duel-id> -args ${$("move").value} -args ${salt.value} \\
+${base} \\
+  ${key}`;
+});
+refresh();
+</script>
+</body>
+</html>
