@@ -111,10 +111,11 @@ with a connected wallet you can reveal straight from the browser.
 
 ### Practice duel (beat the house)
 
-A duel is open right now — duel **#2**, 0.005 GNOT per player — and the house
-plays with open cards: its commitment is `sha256("1:demo-open-duel")`, so its
-move is **🧹 Broom**. Join it, reveal **🗡️ Dagger** with any salt, and the pot is
-yours (the commitment is already sealed, so the house cannot react).
+A duel is open right now — the house plays with open cards: its commitment is
+`sha256("1:demo-open-duel")`, so its move is **🧹 Broom**. Join it, reveal
+**🗡️ Dagger** with any salt, and the pot is yours (the commitment is already
+sealed, so the house cannot react). The house re-opens a duel like this whenever
+the previous one is claimed or resolved.
 
 ## Repository layout
 
