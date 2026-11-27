@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>card</title>
+<style>
+  body { margin:0; width:1280px; height:720px; background:#16100c; color:#f3e9d6;
+         font-family: ui-monospace, Menlo, monospace; padding:34px 40px; box-sizing:border-box; }
+  pre { font-size:15.5px; line-height:1.5; margin:0; white-space:pre-wrap; }
+  .g { color:#7ec699; } .y { color:#e8b64c; } .d { color:#a8927a; } .r{color:#e87f7f;}
+</style></head><body>
+<pre><span class="d"># one duel, four transactions, all on chain (onyx-1)</span>
+
+<span class="y">$</span> gnokey maketx call -pkgpath gno.land/r/g196…2f3m/duels \
+      -func CreateDuel -args b3c57247b7299… <span class="g">-send 10000000ugnot</span> tavern
+<span class="g">(1 uint64)  OK!  GAS USED: 6044491</span>   <span class="d">← Alice commits to 🍺 Ale</span>
+
+<span class="y">$</span> gnokey maketx call -func JoinDuel -args 1 -args fab31c8ae31a… \
+      -send 10000000ugnot duelist2
+<span class="g">OK!  GAS USED: 7137451</span>   <span class="d">← Bob matches the stake, commits 🧹 Broom</span>
+
+<span class="y">$</span> gnokey maketx call -func RevealDuel -args 1 -args 0 -args hunter2 tavern
+<span class="g">OK!  GAS USED: 5791062</span>   <span class="d">← Alice reveals: Ale</span>
+
+<span class="y">$</span> gnokey maketx call -func RevealDuel -args 1 -args 1 -args th0r duelist2
+<span class="g">OK!  GAS USED: 5968603</span>   <span class="d">← Bob reveals: Broom</span>
+
+<span class="g">DuelWon</span> winner=g196…2f3m payout=<span class="y">19500000ugnot</span> rake=500000ugnot
+<span class="d">Ale beats Broom → the winner is paid the pot minus 2.50% rake, in the same tx.</span>
+</pre>
+</body></html>
