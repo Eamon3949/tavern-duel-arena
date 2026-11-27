@@ -40,7 +40,7 @@ and every render route — `gno test ./...` is green.
 - [x] Live deployment on the Gno.land testnet (onyx-1)
       gno.land/r/g196ke3ypjh04jts7qjez74cgsd09ufuednn2f3m/duels
       UI: https://onyx.testnets.gno.land/r/g196ke3ypjh04jts7qjez74cgsd09ufuednn2f3m/duels
-- [x] Public code repository: github.com/<org>/tavern-duel-arena
+- [x] Public code repository: https://github.com/Eamon3949/tavern-duel-arena
 - [x] Genuine Gno component: the `duels` realm (+ gnomod, tests)
 - [x] README explaining what it does and how to use it
 - [x] Demo video (42 s): video/tavern-duel-arena-demo.mp4
