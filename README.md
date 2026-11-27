@@ -109,6 +109,13 @@ After the second reveal the winner is paid already — just read the page.
 The render pages include working forms for `RevealDuel` and `ClaimForfeit`, so
 with a connected wallet you can reveal straight from the browser.
 
+### Practice duel (beat the house)
+
+A duel is open right now — duel **#2**, 0.005 GNOT per player — and the house
+plays with open cards: its commitment is `sha256("1:demo-open-duel")`, so its
+move is **🧹 Broom**. Join it, reveal **🗡️ Dagger** with any salt, and the pot is
+yours (the commitment is already sealed, so the house cannot react).
+
 ## Repository layout
 
 ```
