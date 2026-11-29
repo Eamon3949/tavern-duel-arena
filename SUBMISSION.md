@@ -1,4 +1,4 @@
-# DoraHacks submission — copy-paste text
+﻿# DoraHacks submission — copy-paste text
 
 ## Project name
 Tavern Duel Arena
@@ -58,3 +58,9 @@ and every render route — `gno test ./...` is green.
 ## Prize wallet
 g196ke3ypjh04jts7qjez74cgsd09ufuednn2f3m (dedicated testnet key; mnemonic stored
 in keys/tavern-mnemonic.txt inside the repo working copy, gitignored)
+
+## Submission status
+
+- [x] Submitted on DoraHacks (2026-11-29) - **Build Submitted, Under Review**
+- [x] Build page: https://dorahacks.io/build/52395
+- [x] Hackathon page listing: Gnome Tavern Hackathon | Builds 70
